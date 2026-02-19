@@ -1,0 +1,74 @@
+services:
+  mysql:
+    container_name: ms_sql
+    image: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: pass
+      MYSQL_DATABASE: ecommerce
+    ports:
+      - 3309:3306
+    volumes:
+      - mysql:/var/lib/mysql
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  phpmyadmin:
+    image: phpmyadmin
+    container_name: ms_phpmyadmin
+    environment:
+      PMA_HOST: mysql
+    ports:
+      - 8081:80
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  mongo:
+    container_name: ms_mongo
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: pass
+    volumes:
+      - mongo:/data/db
+    ports:
+      - 27017:27017
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+  mongo-express:
+    image: mongo-express:1.0.2
+    container_name: ms_mongo_express
+    environment:
+      ME_CONFIG_MONGODB_SERVER: mongo
+      ME_CONFIG_MONGODB_PORT: 27017
+      ME_CONFIG_MONGODB_ADMINUSERNAME: root
+      ME_CONFIG_MONGODB_ADMINPASSWORD: pass
+      ME_CONFIG_MONGODB_AUTH_DATABASE: admin
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: pass
+    ports:
+      - 8082:8081
+    depends_on:
+      - mongo
+    networks:
+      - microservices-net
+    restart: unless-stopped
+
+
+  maildev:
+    image: maildev/maildev
+    container_name: ms_maildev
+    ports:
+      - "1080:1080"
+      - "1025:1025"
+
+volumes:
+  mysql:
+  mongo:
+
+networks:
+  microservices-net:
+    driver: bridge
